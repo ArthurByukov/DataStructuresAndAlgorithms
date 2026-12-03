@@ -531,6 +531,3 @@ min = 1.2, max = 8.7
 
 [DataStructuresAndAlgorithms — GitHub](https://github.com/ArthurByukov/DataStructuresAndAlgorithms)
 
----
-
-**Перед сдачей:** добавьте реальные скриншоты запуска в папку `screenshots`. Проверьте, что они отображаются в README после загрузки файлов в GitHub.
