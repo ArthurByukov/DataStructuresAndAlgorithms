@@ -386,4 +386,4 @@ public:
 
 ## 8. Ссылка на Git-репозиторий
 
-Добавить ссылку на собственный Git-репозиторий после публикации лабораторной работы.
+https://github.com/ArthurByukov/DataStructuresAndAlgorithms.git

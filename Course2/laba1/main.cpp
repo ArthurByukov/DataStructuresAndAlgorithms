@@ -3,6 +3,7 @@
 #include <iostream>
 #include <string>
 #include <vector>
+#include <windows.h>
 
 class Song {
 public:
@@ -110,7 +111,9 @@ private:
 };
 
 int main() {
-    std::setlocale(LC_ALL, "");
+    SetConsoleOutputCP(CP_UTF8);
+    SetConsoleCP(CP_UTF8);
+  //  std::setlocale(LC_ALL, "");
 
     std::cout << "========== СОЗДАНИЕ ПЕСЕН ==========" << std::endl;
     std::cout << "Песен до создания: " << Song::getCount() << std::endl;
