@@ -1100,21 +1100,9 @@ int main() {
 
 ## 5. Результаты работы
 
-### Результат 1. Стек и очередь
 
-[![Результат 1](screenshots/result1.png)](screenshots/result1.png)
+[![Результат](screenshots/result1.png)](screenshots/result1.png)
 
-### Результат 2. Дек
-
-[![Результат 2](screenshots/result2.png)](screenshots/result2.png)
-
-### Результат 3. Слияние K отсортированных списков
-
-[![Результат 3](screenshots/result3.png)](screenshots/result3.png)
-
-### Результат 4. Обработка пустых структур
-
-[![Результат 4](screenshots/result4.png)](screenshots/result4.png)
 
 ### Пример вывода программы
 
