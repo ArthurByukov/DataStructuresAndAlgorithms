@@ -446,13 +446,6 @@ min = 1.2, max = 8.7
 
 ### Скриншоты
 
-После запуска программы в Visual Studio необходимо добавить скриншоты в папку `screenshots`:
-
-```text
-screenshots/
-├── vector_operations.png
-└── rule_of_five.png
-```
 
 ![Основные операции Vector](screenshots/vector_operations.png)
 
