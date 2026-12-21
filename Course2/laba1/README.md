@@ -26,13 +26,6 @@
 
 **Композиция** – отношение «часть–целое», при котором целый объект владеет своими частями и контролирует время их жизни. Например, дом содержит комнаты, которые уничтожаются вместе с домом. Для композиции применяются поля-объекты и владеющие умные указатели, например `std::unique_ptr`.
 
-| Признак | Агрегация | Композиция |
-|---|---|---|
-| Владение частью | Не предполагается | Предполагается |
-| Время жизни части | Независимо от целого | Контролируется целым |
-| Типичная реализация | Указатели и ссылки | Поля-объекты, `unique_ptr` |
-| Пример | Плейлист и песня | Дом и комната |
-
 ### 2.2. Конструкторы, деструкторы и управление памятью
 
 Конструктор вызывается при создании объекта и инициализирует его поля. Деструктор вызывается при уничтожении объекта и может выполнять необходимые завершающие действия.
@@ -48,16 +41,13 @@
 **Статический метод** можно вызвать через имя класса без создания объекта, например `Song::getCount()`. Он не имеет указателя `this` и поэтому не обращается напрямую к нестатическим полям без указания конкретного объекта.
 
 ## 3. Постановка задачи
+Базовый уровень: 
+Реализовать два класса, связанных 
+отношением композиция (часть не может существовать без целого). 
+Продемонстрировать создание и уничтожение объектов. 
 
-**Средний уровень, вариант 4:** реализовать классы `Playlist` и `Song`, связанные отношением агрегации. Класс `Song` должен содержать название песни, исполнителя и длительность.
-
-Согласно общему заданию среднего уровня необходимо:
-
-1. Реализовать два класса, связанных отношением агрегации, при котором часть может существовать без целого.
-2. Добавить статическое поле для подсчёта количества объектов класса «Часть» (`Song`).
-3. Продемонстрировать, что при уничтожении объекта «Целое» (`Playlist`) объекты «Часть» (`Song`) продолжают существовать.
-
-В программе создаются песни, добавляются в плейлист и выводятся на экран. Также проверяются повторное добавление песни, передача `nullptr`, удаление песни из плейлиста без уничтожения самого объекта и работа статического счётчика при создании и уничтожении временной песни.
+Средний уровень, вариант 4: 
+реализовать классы `Playlist` и `Song`, связанные отношением агрегации. Класс `Song` должен содержать название песни, исполнителя и длительность.
 
 ## 4. Листинг программы
 
@@ -70,254 +60,99 @@
 #include <string>
 #include <vector>
 
-class Song {
-public:
-    Song(const std::string& title, const std::string& performer, int durationSeconds)
-        : title{title}, performer{performer}, durationSeconds{durationSeconds} {
-        ++count;
-        std::cout << "Песня создана: " << title << std::endl;
-    }
+using namespace std;
 
-    ~Song() {
-        std::cout << "Песня удалена: " << title << std::endl;
-        --count;
-    }
-
-    // Копирование запрещено, чтобы счётчик точно отражал число существующих песен.
-    Song(const Song&) = delete;
-    Song& operator=(const Song&) = delete;
-
-    void printInfo() const {
-        const int minutes = durationSeconds / 60;
-        const int seconds = durationSeconds % 60;
-
-        std::cout << "Название: " << title
-                  << " | Исполнитель: " << performer
-                  << " | Длительность: " << minutes << ':'
-                  << std::setw(2) << std::setfill('0') << seconds
-                  << std::setfill(' ') << std::endl;
-    }
-
-    static int getCount() {
-        return count;
-    }
-
+class Faculty {
 private:
-    std::string title;
-    std::string performer;
-    int durationSeconds;
-    static int count; // Общее количество существующих объектов Song.
+    string name;
+    int countOfCafedr;
+public:
+    Faculty(const string& n, int c) : name(n), countOfCafedr(c) {}
+    void Getinfo() {
+        cout << name << " " << countOfCafedr<<endl;
+    }
 };
 
-int Song::count = 0;
+class University {
+private:
+    string name;
+    vector<Faculty> faculties;
+public:
+    University(const string& nameU) : name(nameU) {}
+
+    void AddFaculty(const string& n, int c) {
+        faculties.emplace_back(n, c);
+    }
+    
+};
+
+class Song {
+private:
+    string name;
+    string producer;
+    int duration;
+public:
+    Song(const string& n, const string& p, int d) : name(n), producer(p), duration(d) {}
+
+    void printInfo() {
+        cout << producer + " " << name + " " << duration;
+    }
+};
 
 class Playlist {
-public:
-    explicit Playlist(const std::string& name) : name{name} {
-        std::cout << "Плейлист создан: " << name << std::endl;
-    }
-
-    ~Playlist() {
-        std::cout << "Плейлист удалён: " << name << std::endl;
-        // Песни не удаляются: плейлист хранит только указатели на них.
-    }
-
-    void addSong(Song* song) {
-        if (song == nullptr) {
-            std::cout << "Нельзя добавить пустую песню!" << std::endl;
-            return;
-        }
-
-        for (Song* currentSong : songs) {
-            if (currentSong == song) {
-                std::cout << "Эта песня уже есть в плейлисте!" << std::endl;
-                return;
-            }
-        }
-
-        songs.push_back(song); // Агрегация: плейлист не владеет объектом Song.
-        std::cout << "Песня добавлена в плейлист." << std::endl;
-    }
-
-    void removeSong(Song* song) {
-        if (song == nullptr) {
-            std::cout << "Нельзя удалить пустую песню!" << std::endl;
-            return;
-        }
-
-        for (auto it = songs.begin(); it != songs.end(); ++it) {
-            if (*it == song) {
-                songs.erase(it); // Удаляется указатель из списка, но не сама песня.
-                std::cout << "Песня удалена из плейлиста." << std::endl;
-                return;
-            }
-        }
-
-        std::cout << "Такой песни нет в плейлисте!" << std::endl;
-    }
-
-    void printInfo() const {
-        std::cout << "Плейлист: " << name << std::endl;
-
-        if (songs.empty()) {
-            std::cout << "Плейлист пуст!" << std::endl;
-            return;
-        }
-
-        std::cout << "Список песен:" << std::endl;
-        for (const Song* song : songs) {
-            song->printInfo();
-        }
-    }
-
 private:
-    std::string name;
-    std::vector<Song*> songs; // Агрегация: песни существуют независимо от плейлиста.
+    string name;
+    vector<Song*> songs;
+public:
+    Playlist() = default;
+    Playlist(const string& s): name(s){}
+
+    void AddSong(Song* s) {
+        songs.push_back(s);
+    }
 };
 
 int main() {
-    std::setlocale(LC_ALL, "");
 
-    std::cout << "========== СОЗДАНИЕ ПЕСЕН ==========" << std::endl;
-    std::cout << "Песен до создания: " << Song::getCount() << std::endl;
 
-    {
-        Song song1{"Change (In the House of Flies)", "Deftones", 296};
-        Song song2{"Digital Bath", "Deftones", 254};
-        Song song3{"Be Quiet and Drive (Far Away)", "Deftones", 321};
+    cout << "Write name of university: "<<endl;
+    string name;
+    int count;
+    cin >> name;
 
-        std::cout << "Количество существующих песен: "
-                  << Song::getCount() << std::endl;
+    University university(name);
 
-        {
-            std::cout << "\n========== СОЗДАНИЕ ПЛЕЙЛИСТА ==========" << std::endl;
-            Playlist playlist{"Избранное"};
+    cout << "Write name of faculty: "<<endl;
+    cin >> name;
+    cout << "write count of cafedr: "<<endl;
+    cin >> count;
 
-            std::cout << "\n========== ДОБАВЛЕНИЕ ПЕСЕН ==========" << std::endl;
-            playlist.addSong(&song1);
-            playlist.addSong(&song2);
-            playlist.addSong(&song3);
-            playlist.addSong(&song2); // Проверка повторного добавления.
-            playlist.addSong(nullptr); // Проверка nullptr.
 
-            playlist.printInfo();
+    university.AddFaculty(name,count);
 
-            std::cout << "\n========== УДАЛЕНИЕ ПЕСНИ ИЗ ПЛЕЙЛИСТА ==========" << std::endl;
-            playlist.removeSong(&song3);
-            playlist.removeSong(&song3); // Проверка удаления отсутствующей песни.
-            playlist.removeSong(nullptr);
 
-            std::cout << "\nПесня после удаления из плейлиста всё ещё существует:" << std::endl;
-            song3.printInfo();
 
-            std::cout << "\n========== СОЗДАНИЕ ПУСТОГО ПЛЕЙЛИСТА ==========" << std::endl;
-            Playlist emptyPlaylist{"Пустой плейлист"};
-            emptyPlaylist.printInfo();
-        } // Плейлисты уничтожаются, но объекты Song продолжают существовать.
 
-        std::cout << "\n========== ПРОВЕРКА АГРЕГАЦИИ ==========" << std::endl;
-        std::cout << "Плейлист уничтожен, но песни существуют:" << std::endl;
-        song1.printInfo();
-        song2.printInfo();
-        song3.printInfo();
+    Song s1("song1", "producer1", 250);
+    Song s2("song2", "producer2", 350);
+    Song s3("song3", "producer3", 450);
 
-        std::cout << "Количество песен после уничтожения плейлиста: "
-                  << Song::getCount() << std::endl;
+    Playlist p("Like");
+    p.AddSong(&s1);
+    p.AddSong(&s2);
+    p.AddSong(&s3);
 
-        std::cout << "\n========== ПРОВЕРКА СТАТИЧЕСКОГО СЧЁТЧИКА ==========" << std::endl;
-        std::cout << "Песен до создания временной: " << Song::getCount() << std::endl;
-
-        {
-            Song temporarySong{"Временная композиция", "Тестовый исполнитель", 185};
-            std::cout << "Песен после создания временной: "
-                      << Song::getCount() << std::endl;
-        }
-
-        std::cout << "Песен после удаления временной: " << Song::getCount() << std::endl;
-    }
-
-    std::cout << "\n========== ПРОВЕРКА ПОСЛЕ УНИЧТОЖЕНИЯ ПЕСЕН ==========" << std::endl;
-    std::cout << "Количество существующих песен: " << Song::getCount() << std::endl;
-
-    std::cout << "\n========== ЗАВЕРШЕНИЕ ПРОГРАММЫ ==========" << std::endl;
+    s1.printInfo();
     return 0;
 }
 ```
 
 ## 5. Результаты работы
 
-Ниже приведён вывод запуска программы, скомпилированной в режиме C++14.
-
-```text
-========== СОЗДАНИЕ ПЕСЕН ==========
-Песен до создания: 0
-Песня создана: Change (In the House of Flies)
-Песня создана: Digital Bath
-Песня создана: Be Quiet and Drive (Far Away)
-Количество существующих песен: 3
-
-========== СОЗДАНИЕ ПЛЕЙЛИСТА ==========
-Плейлист создан: Избранное
-
-========== ДОБАВЛЕНИЕ ПЕСЕН ==========
-Песня добавлена в плейлист.
-Песня добавлена в плейлист.
-Песня добавлена в плейлист.
-Эта песня уже есть в плейлисте!
-Нельзя добавить пустую песню!
-Плейлист: Избранное
-Список песен:
-Название: Change (In the House of Flies) | Исполнитель: Deftones | Длительность: 4:56
-Название: Digital Bath | Исполнитель: Deftones | Длительность: 4:14
-Название: Be Quiet and Drive (Far Away) | Исполнитель: Deftones | Длительность: 5:21
-
-========== УДАЛЕНИЕ ПЕСНИ ИЗ ПЛЕЙЛИСТА ==========
-Песня удалена из плейлиста.
-Такой песни нет в плейлисте!
-Нельзя удалить пустую песню!
-
-Песня после удаления из плейлиста всё ещё существует:
-Название: Be Quiet and Drive (Far Away) | Исполнитель: Deftones | Длительность: 5:21
-
-========== СОЗДАНИЕ ПУСТОГО ПЛЕЙЛИСТА ==========
-Плейлист создан: Пустой плейлист
-Плейлист: Пустой плейлист
-Плейлист пуст!
-Плейлист удалён: Пустой плейлист
-Плейлист удалён: Избранное
-
-========== ПРОВЕРКА АГРЕГАЦИИ ==========
-Плейлист уничтожен, но песни существуют:
-Название: Change (In the House of Flies) | Исполнитель: Deftones | Длительность: 4:56
-Название: Digital Bath | Исполнитель: Deftones | Длительность: 4:14
-Название: Be Quiet and Drive (Far Away) | Исполнитель: Deftones | Длительность: 5:21
-Количество песен после уничтожения плейлиста: 3
-
-========== ПРОВЕРКА СТАТИЧЕСКОГО СЧЁТЧИКА ==========
-Песен до создания временной: 3
-Песня создана: Временная композиция
-Песен после создания временной: 4
-Песня удалена: Временная композиция
-Песен после удаления временной: 3
-Песня удалена: Be Quiet and Drive (Far Away)
-Песня удалена: Digital Bath
-Песня удалена: Change (In the House of Flies)
-
-========== ПРОВЕРКА ПОСЛЕ УНИЧТОЖЕНИЯ ПЕСЕН ==========
-Количество существующих песен: 0
-
-========== ЗАВЕРШЕНИЕ ПРОГРАММЫ ==========
-```
-
 Скриншоты:
 
 ![Результаты](screenshots/result1.png)
 
-![Результаты](screenshots/result2.png)
-
-**Анализ результатов.** В начале программы количество объектов `Song` равно нулю. После создания трёх песен счётчик показывает `3`. Все три песни добавляются в плейлист. Повторное добавление одной песни и передача `nullptr` отклоняются. При удалении песни из плейлиста удаляется только указатель из списка: сама песня остаётся доступной.
-
-После уничтожения плейлиста все три объекта `Song` продолжают существовать и выводятся на экран. Значение статического счётчика при этом остаётся равным `3`. Затем создаётся временная песня: счётчик увеличивается до `4`, а после её уничтожения возвращается к `3`. При уничтожении трёх основных песен счётчик становится равным `0`.
 
 ## 6. Ответы на контрольные вопросы
 
