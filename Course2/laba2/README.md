@@ -144,7 +144,7 @@ int main() {
 
 ## 5. Результаты работы
 
-[![Результат выполнения программы](screenshots/functionality.png)](screenshots/result1.png)
+[![Результат выполнения программы](screenshots/result1.png)]
 
 ## 6. Ответы на контрольные вопросы
 
